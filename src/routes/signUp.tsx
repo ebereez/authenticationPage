@@ -7,7 +7,7 @@ import { signUpSchema, type TSignUpFormData } from "../lib/validator";
 import { useState } from "react";
 import { Eye, EyeClosed } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import {apiFetcher } from "@/lib/fetcher";
+// import {apiFetcher } from "@/lib/fetcher";
 
 export const Route = createFileRoute("/signUp")({
   component: SignUp,
@@ -26,14 +26,6 @@ function SignUp() {
   });
 
   const onSubmit = async () => {
-    const fetchingData = await apiFetcher('/users' , {
-      method: 'POST',
-      body: {
-        username,
-        email,
-        password
-      }
-    })
     reset();
   };
 
