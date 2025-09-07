@@ -4,13 +4,6 @@
 ---break--- 
  */
 @custom-variant dark (&:is(.dark *));
-/* 
-@layer base {
-  body {
-    @apply overflow-hidden
-  }
-} 
- */
 
 @font-face {
   font-family: "Rock";

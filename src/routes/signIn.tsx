@@ -7,24 +7,50 @@ import { signInSchema, type TSignInFormData } from '../lib/validator';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Eye, EyeClosed } from 'lucide-react';
+import { fetcher } from '@/lib/fetcher';
+import { Route as HomePage} from '.';
+import { useNavigate } from '@tanstack/react-router';
+import { Loader } from '@/components/ui/Loader';
 
 export const Route = createFileRoute('/signIn')({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  const {darkMode} = useUserContext();
+  const {darkMode, signIn} = useUserContext();
+  const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false)
 
   const {reset, register, handleSubmit, formState: {errors}} = useForm<TSignInFormData>({
     resolver: zodResolver(signInSchema)
   })
 
-  const onSubmit = () => {
-    reset()
+  const navigate = useNavigate();
+  
+  const onSubmit = async (data: TSignInFormData) => {
+    setError('')
+    setLoading(true)
+    try{
+      await fetcher('/auth/login', {
+        method: 'POST',
+        body: {
+          username: data.email,
+          password: data.password
+        }
+      })
+
+      signIn(data.email, data.password)
+      
+      navigate({ to: HomePage.id })
+    }catch(error){
+        setError('Sign In failed. Please try again')  
+    }finally{
+      setLoading(false)
+      reset()
+    }
   }
 
-  const [showPassword, setShowPassword] = useState(false);
-  
   const toggleShow = () => {
       setShowPassword((prev) => !prev);
   };
@@ -77,7 +103,10 @@ function RouteComponent() {
                   {showPassword ? <Eye className="w-4 h-4"/> : <EyeClosed className="w-4 h-4"/>}
             </button>
           </div>
-
+          
+          <p className="text-end">
+            <Link to='/resetPassword' className="text-[#E65B7C] hover:text-[#e30c3e] text-[10px]">Forgot password?</Link>
+          </p>
 
           {errors.password && (
               <span className="text-red-600 text-xs">
@@ -95,6 +124,8 @@ function RouteComponent() {
           <Link to='/signUp' className="text-[#E65B7C] hover:text-[#e30c3e]">Sign Up</Link>
         </p>
         
+        {loading && <span className="grid place-items-center mt-5"><Loader/></span>}
+        {error && <span className="grid place-items-center mt-5 text-red-600">{error}</span>}
       </form>
     </div> 
   </div>

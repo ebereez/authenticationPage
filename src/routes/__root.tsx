@@ -1,14 +1,18 @@
-import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
+import {createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { useUserContext } from "../lib/store";
+import { useUserContext, type UserContextType } from "../lib/store";
 import { cn } from "../lib/utils";
-import { Logo } from "../components/logo";
+import { Logo } from "@/components/ui/logo";
 import { ChangeThemeButton } from "../components/ui/changeThemeButton";
 import { Menu } from "lucide-react";
 import { LogOutButton } from "@/components/ui/LogOutButton";
 import {Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter} from "@/components/ui/sheet"
 
-export const Route = createRootRoute({
+type RouterContext = {
+  userAuthentication: UserContextType
+} 
+
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: () => {
     const { darkMode} = useUserContext();
 

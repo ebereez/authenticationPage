@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignUpRouteImport } from './routes/signUp'
 import { Route as SignInRouteImport } from './routes/signIn'
+import { Route as ResetPasswordRouteImport } from './routes/resetPassword'
 import { Route as EmailVerfifcationRouteImport } from './routes/emailVerfifcation'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -22,6 +23,11 @@ const SignUpRoute = SignUpRouteImport.update({
 const SignInRoute = SignInRouteImport.update({
   id: '/signIn',
   path: '/signIn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/resetPassword',
+  path: '/resetPassword',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmailVerfifcationRoute = EmailVerfifcationRouteImport.update({
@@ -38,12 +44,14 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/emailVerfifcation': typeof EmailVerfifcationRoute
+  '/resetPassword': typeof ResetPasswordRoute
   '/signIn': typeof SignInRoute
   '/signUp': typeof SignUpRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/emailVerfifcation': typeof EmailVerfifcationRoute
+  '/resetPassword': typeof ResetPasswordRoute
   '/signIn': typeof SignInRoute
   '/signUp': typeof SignUpRoute
 }
@@ -51,20 +59,33 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/emailVerfifcation': typeof EmailVerfifcationRoute
+  '/resetPassword': typeof ResetPasswordRoute
   '/signIn': typeof SignInRoute
   '/signUp': typeof SignUpRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/emailVerfifcation' | '/signIn' | '/signUp'
+  fullPaths:
+    | '/'
+    | '/emailVerfifcation'
+    | '/resetPassword'
+    | '/signIn'
+    | '/signUp'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/emailVerfifcation' | '/signIn' | '/signUp'
-  id: '__root__' | '/' | '/emailVerfifcation' | '/signIn' | '/signUp'
+  to: '/' | '/emailVerfifcation' | '/resetPassword' | '/signIn' | '/signUp'
+  id:
+    | '__root__'
+    | '/'
+    | '/emailVerfifcation'
+    | '/resetPassword'
+    | '/signIn'
+    | '/signUp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EmailVerfifcationRoute: typeof EmailVerfifcationRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
 }
@@ -83,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/signIn'
       fullPath: '/signIn'
       preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resetPassword': {
+      id: '/resetPassword'
+      path: '/resetPassword'
+      fullPath: '/resetPassword'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/emailVerfifcation': {
@@ -105,6 +133,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EmailVerfifcationRoute: EmailVerfifcationRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
 }

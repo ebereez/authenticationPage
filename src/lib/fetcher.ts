@@ -1,40 +1,32 @@
-const API_BASE_URL = "https://api.example.com";
+const API_BASE_URL = "https://fakestoreapi.com";
 
 type OptionType = {
-  method?: string;
-  headers?: Record<string, string>; 
-  body?: any; 
+  method?: string; 
+  body?: {}; 
+
 };
 
-
-async function apiFetcher(endpoint: string, options: OptionType = {}) {
-  const defaultHeaders = {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
-  };
-
+async function fetcher(endpoint: string, options: OptionType = {}) {
   try {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      method: options.method || "GET",
-      headers: { ...defaultHeaders, ...options.headers },
-      body: options.body ? JSON.stringify(options.body) : undefined,
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `Error: ${response.status}`);
-    }
-
-    return await response.json(); 
-  } catch (error) {
-    if(error instanceof Error){
-        console.error("API Fetch Error:", error.message);
-        throw error; 
+    let response;
+    if(!options.method){
+        response = await fetch(`${API_BASE_URL}${endpoint}`)
     }else{
-       console.error("API Fetch Error:", error); 
-    }
+        response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: options.method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(options.body),
+      });
+    }   
     
+    if(!response.ok){
+      throw new Error(`${response.status}`);
+    }
+
+    return await response.json();
+  }catch(error){
+    throw error
   }
 }
 
-export {apiFetcher};
+export {fetcher};

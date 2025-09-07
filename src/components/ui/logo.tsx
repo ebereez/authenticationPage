@@ -1,4 +1,4 @@
-import { useUserContext } from "../lib/store";
+import { useUserContext } from "@/lib/store";
 
 const Logo = () => {
   const {darkMode} = useUserContext()

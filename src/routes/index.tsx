@@ -1,8 +1,14 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useUserContext } from '../lib/store'
 import { cn } from '../lib/utils'
 
 export const Route = createFileRoute('/')({
+  beforeLoad: ({context}) => {
+    const {user} = context.userAuthentication
+    if(!user) {
+      throw redirect ({to: '/signIn'})
+    }
+  },
   component: Index,
 })
 

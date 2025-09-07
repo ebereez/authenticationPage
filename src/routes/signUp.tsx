@@ -7,7 +7,11 @@ import { signUpSchema, type TSignUpFormData } from "../lib/validator";
 import { useState } from "react";
 import { Eye, EyeClosed } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-// import {apiFetcher } from "@/lib/fetcher";
+import { fetcher } from "@/lib/fetcher";
+import { useNavigate } from "@tanstack/react-router";
+import { Route as EmailVerification } from "./emailVerfifcation";
+import { Loader } from "@/components/ui/Loader";
+import { toast, Toaster } from "sonner";
 
 export const Route = createFileRoute("/signUp")({
   component: SignUp,
@@ -15,6 +19,8 @@ export const Route = createFileRoute("/signUp")({
 
 function SignUp() {
   const {darkMode} = useUserContext();
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false);
 
   const {
     reset,
@@ -25,8 +31,33 @@ function SignUp() {
     resolver: zodResolver(signUpSchema),
   });
 
-  const onSubmit = async () => {
-    reset();
+  const navigate = useNavigate();
+
+  const onSubmit = async (data: TSignUpFormData) => {
+    setLoading(true)
+    setError('')
+    try {
+    await fetcher('/users' , {
+      method: 'POST',
+      body: {
+        username: data.username,
+        email: data.email,
+        password: data.password
+      }
+    })
+    
+    toast.success('Verification email has been sent')
+    setTimeout(() => {
+     navigate({ to: EmailVerification.id })
+    }, 1200);
+    
+    }catch(error){
+      setError('Sign Up failed. Please try again')
+    }finally {
+      reset();
+      setLoading(false)
+    }
+    
   };
 
   const [showPassword, setShowPassword] = useState({
@@ -45,6 +76,7 @@ function SignUp() {
     <div className={cn("bg-[#f4f6f9] grid place-items-center w-screen h-[calc(100vh-3rem)] font-[Rock]",
       darkMode && 'bg-[#151e33] text-white'
     )}>
+      <Toaster />
       <div className={cn("bg-white w-[325px] h-[505px] rounded-xl px-10 py-7 flex items-center flex-col shadow-md shadow-[#bcbec0]",
         darkMode && 'bg-[#1b2740] shadow-none'
       )}>
@@ -164,6 +196,9 @@ function SignUp() {
             Already have an account?{" "}
             <Link to='/signIn' className="text-[#E65B7C] hover:text-[#e30c3e]">Sign In</Link>
           </p>
+
+          {loading && <span className="grid place-items-center mt-5"><Loader/></span>}
+          {error && <span className="grid place-items-center mt-5 text-red-600">{error}</span>}
         </form>
       </div>
     </div>
